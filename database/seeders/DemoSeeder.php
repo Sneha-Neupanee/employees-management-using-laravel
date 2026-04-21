@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Department;
+use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\Leave;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -95,6 +97,38 @@ class DemoSeeder extends Seeder
                     'address' => null,
                     'join_date' => now()->subMonths(rand(1, 24))->toDateString(),
                     'status' => 'active',
+                ],
+            );
+        }
+
+        // Give the dashboard some life: a few attendance rows and a pending leave.
+        $someEmployees = Employee::query()->inRandomOrder()->limit(5)->get();
+        foreach ($someEmployees as $e) {
+            for ($i = 0; $i < 6; $i++) {
+                $date = now()->subDays($i)->toDateString();
+                Attendance::firstOrCreate(
+                    ['employee_id' => $e->id, 'date' => $date],
+                    [
+                        'check_in_time' => '10:05:00',
+                        'check_out_time' => $i === 0 ? null : '18:15:00',
+                        'status' => $i === 2 ? 'late' : 'present',
+                    ],
+                );
+            }
+        }
+
+        $pendingFor = Employee::query()->inRandomOrder()->first();
+        if ($pendingFor) {
+            Leave::firstOrCreate(
+                [
+                    'employee_id' => $pendingFor->id,
+                    'from_date' => now()->addDays(3)->toDateString(),
+                    'to_date' => now()->addDays(4)->toDateString(),
+                ],
+                [
+                    'leave_type' => 'casual',
+                    'reason' => 'Family function.',
+                    'status' => 'pending',
                 ],
             );
         }

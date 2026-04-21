@@ -1,6 +1,10 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+    <div class="mb-6">
+        <div class="text-sm text-brand-900/70">Password reset</div>
+        <div class="mt-1 text-xl font-semibold tracking-tight text-brand-950">Get a reset link</div>
+        <div class="mt-2 text-sm text-brand-900/70 leading-relaxed">
+            Enter your email and we’ll send a reset link.
+        </div>
     </div>
 
     <!-- Session Status -->

@@ -32,5 +32,7 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <x-toast :message="session('status')" />
     </body>
 </html>

@@ -1,4 +1,9 @@
 <x-guest-layout>
+    <div class="mb-6">
+        <div class="text-sm text-brand-900/70">Get started</div>
+        <div class="mt-1 text-xl font-semibold tracking-tight text-brand-950">Create account</div>
+    </div>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
@@ -40,7 +45,7 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
+            <a class="text-sm font-medium text-brand-900/80 hover:text-brand-950 transition duration-200" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 

@@ -33,6 +33,14 @@
                             {{ __('Departments') }}
                         </x-nav-link>
                     @endif
+
+                    <x-nav-link :href="route('attendance.index')" :active="request()->routeIs('attendance.*')">
+                        {{ __('Attendance') }}
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
+                        {{ __('Leave') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -100,6 +108,14 @@
                     {{ __('Departments') }}
                 </x-responsive-nav-link>
             @endif
+
+            <x-responsive-nav-link :href="route('attendance.index')" :active="request()->routeIs('attendance.*')">
+                {{ __('Attendance') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
+                {{ __('Leave') }}
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->

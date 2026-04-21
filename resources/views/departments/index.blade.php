@@ -42,13 +42,26 @@
                                 {{ $department->employees_count }}
                             </td>
                             <td class="px-5 py-3">
-                                <div class="flex justify-end gap-2">
+                                <div class="flex justify-end gap-2" x-data="{ open() { $dispatch('open-modal', 'delete-dept-{{ $department->id }}') }, submit() { $refs.form.submit() } }">
                                     <a href="{{ route('departments.edit', $department) }}" class="btn-secondary">Edit</a>
-                                    <form method="POST" action="{{ route('departments.destroy', $department) }}">
+                                    <form x-ref="form" x-on:submit.prevent="open()" method="POST" action="{{ route('departments.destroy', $department) }}">
                                         @csrf
                                         @method('DELETE')
                                         <x-danger-button>Delete</x-danger-button>
                                     </form>
+
+                                    <x-modal :name="'delete-dept-'.$department->id" :show="false" maxWidth="md">
+                                        <div class="p-6">
+                                            <div class="text-sm font-semibold text-brand-950">Delete department</div>
+                                            <div class="mt-2 text-sm text-brand-900/70 leading-relaxed">
+                                                Delete {{ $department->name }}? If employees are assigned, move them first.
+                                            </div>
+                                            <div class="mt-5 flex justify-end gap-2">
+                                                <button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'delete-dept-{{ $department->id }}')">Cancel</button>
+                                                <button type="button" class="btn-primary" x-on:click="$dispatch('close-modal', 'delete-dept-{{ $department->id }}'); submit();">Delete</button>
+                                            </div>
+                                        </div>
+                                    </x-modal>
                                 </div>
                             </td>
                         </tr>

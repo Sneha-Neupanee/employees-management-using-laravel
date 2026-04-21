@@ -85,14 +85,27 @@
                                 </span>
                             </td>
                             <td class="px-5 py-3">
-                                <div class="flex justify-end gap-2">
+                                <div class="flex justify-end gap-2" x-data="{ open() { $dispatch('open-modal', 'delete-employee-{{ $employee->id }}') }, submit() { $refs.form.submit() } }">
                                     <a href="{{ route('employees.show', $employee) }}" class="btn-secondary">View</a>
                                     <a href="{{ route('employees.edit', $employee) }}" class="btn-secondary">Edit</a>
-                                    <form method="POST" action="{{ route('employees.destroy', $employee) }}">
+                                    <form x-ref="form" x-on:submit.prevent="open()" method="POST" action="{{ route('employees.destroy', $employee) }}">
                                         @csrf
                                         @method('DELETE')
                                         <x-danger-button>Delete</x-danger-button>
                                     </form>
+
+                                    <x-modal :name="'delete-employee-'.$employee->id" :show="false" maxWidth="md">
+                                        <div class="p-6">
+                                            <div class="text-sm font-semibold text-brand-950">Delete employee</div>
+                                            <div class="mt-2 text-sm text-brand-900/70 leading-relaxed">
+                                                Delete {{ $employee->user->name }} from the directory? This can’t be undone.
+                                            </div>
+                                            <div class="mt-5 flex justify-end gap-2">
+                                                <button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'delete-employee-{{ $employee->id }}')">Cancel</button>
+                                                <button type="button" class="btn-primary" x-on:click="$dispatch('close-modal', 'delete-employee-{{ $employee->id }}'); submit();">Delete</button>
+                                            </div>
+                                        </div>
+                                    </x-modal>
                                 </div>
                             </td>
                         </tr>
