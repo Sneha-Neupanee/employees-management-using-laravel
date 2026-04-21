@@ -13,7 +13,7 @@ class UpdateLeaveStatusRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return in_array($this->user()?->role, ['admin', 'manager'], true);
     }
 
     /**

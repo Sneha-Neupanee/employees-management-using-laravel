@@ -19,6 +19,12 @@
         </div>
     @endif
 
+    <div class="mb-4 card-surface p-5">
+        <div class="text-sm font-semibold text-brand-950">Attendance Workspace</div>
+        <div class="mt-1 text-sm text-brand-900/80">Track check-ins and check-outs for daily attendance accountability.</div>
+        <div class="mt-3 text-xs text-brand-900/70">Primary actions: mark attendance, review current status, and inspect recent logs.</div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card-surface p-6 lg:col-span-2">
             <div class="flex items-start justify-between gap-6">

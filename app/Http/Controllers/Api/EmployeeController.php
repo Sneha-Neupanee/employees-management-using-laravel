@@ -46,7 +46,7 @@ class EmployeeController extends Controller
      */
     public function store(Request $request)
     {
-        $this->authorizeRole($request, ['admin', 'manager']);
+        $this->authorizeRole($request, ['admin']);
 
         $isAdmin = $request->user()->role === 'admin';
 
@@ -160,7 +160,7 @@ class EmployeeController extends Controller
      */
     public function destroy(string $id)
     {
-        $this->authorizeRole(request(), ['admin', 'manager']);
+        $this->authorizeRole(request(), ['admin']);
 
         $employee = Employee::query()->with('user')->findOrFail($id);
         $employee->user->delete();
@@ -176,7 +176,7 @@ class EmployeeController extends Controller
         $user = $request->user();
 
         if (! $user || ! in_array((string) $user->role, $roles, true)) {
-            abort(403);
+            abort(403, 'You are not authorized to access this module.');
         }
     }
 }

@@ -4,22 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceController extends Controller
 {
+    private function resolveEmployeeIdFor(User $user): int
+    {
+        return Employee::query()->firstOrCreate(
+            ['user_id' => $user->id],
+            ['status' => 'active'],
+        )->id;
+    }
+
     public function index(Request $request)
     {
         $viewer = $request->user();
-        $viewerEmployeeId = Employee::query()->where('user_id', $viewer->id)->value('id');
+        $viewerEmployeeId = $this->resolveEmployeeIdFor($viewer);
 
         $employeeId = $request->integer('employee_id') ?: $viewerEmployeeId;
-
-        if (! $employeeId) {
-            abort(403);
-        }
 
         if ($employeeId !== $viewerEmployeeId && ! in_array($viewer->role, ['admin', 'manager'], true)) {
             abort(403);
@@ -55,12 +60,8 @@ class AttendanceController extends Controller
     public function monthly(Request $request)
     {
         $viewer = $request->user();
-        $viewerEmployeeId = Employee::query()->where('user_id', $viewer->id)->value('id');
+        $viewerEmployeeId = $this->resolveEmployeeIdFor($viewer);
         $employeeId = $request->integer('employee_id') ?: $viewerEmployeeId;
-
-        if (! $employeeId) {
-            abort(403);
-        }
 
         if ($employeeId !== $viewerEmployeeId && ! in_array($viewer->role, ['admin', 'manager'], true)) {
             abort(403);
@@ -98,20 +99,30 @@ class AttendanceController extends Controller
     public function checkIn(Request $request)
     {
         $viewer = $request->user();
-        $employeeId = Employee::query()->where('user_id', $viewer->id)->value('id');
-
-        if (! $employeeId) {
-            abort(403);
-        }
+        $employeeId = $this->resolveEmployeeIdFor($viewer);
 
         $today = Carbon::today()->toDateString();
 
+        $existing = Attendance::query()
+            ->where('employee_id', $employeeId)
+            ->whereDate('date', $today)
+            ->first();
+
+        if ($existing && $existing->check_in_time) {
+            return redirect()
+                ->route('attendance.index')
+                ->with('status', 'You have already checked in today at '.$existing->check_in_time.'.');
+        }
+
         DB::transaction(function () use ($employeeId, $today) {
+            $now = Carbon::now();
+            $lateThreshold = Carbon::today()->setTime(10, 15);
+
             Attendance::query()->firstOrCreate(
                 ['employee_id' => $employeeId, 'date' => $today],
                 [
-                    'check_in_time' => Carbon::now()->format('H:i:s'),
-                    'status' => 'present',
+                    'check_in_time' => $now->format('H:i:s'),
+                    'status' => $now->greaterThan($lateThreshold) ? 'late' : 'present',
                 ],
             );
         });
@@ -122,11 +133,7 @@ class AttendanceController extends Controller
     public function checkOut(Request $request)
     {
         $viewer = $request->user();
-        $employeeId = Employee::query()->where('user_id', $viewer->id)->value('id');
-
-        if (! $employeeId) {
-            abort(403);
-        }
+        $employeeId = $this->resolveEmployeeIdFor($viewer);
 
         $today = Carbon::today()->toDateString();
 
@@ -136,7 +143,7 @@ class AttendanceController extends Controller
             ->first();
 
         if (! $row) {
-            return redirect()->route('attendance.index')->with('status', 'Check-in first.');
+            return redirect()->route('attendance.index')->with('status', 'You must check in first.');
         }
 
         if ($row->check_out_time) {

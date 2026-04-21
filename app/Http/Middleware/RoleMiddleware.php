@@ -22,7 +22,7 @@ class RoleMiddleware
         $role = (string) ($user->role ?? '');
 
         if (! in_array($role, $roles, true)) {
-            abort(403);
+            abort(403, 'You are not authorized to access this module.');
         }
 
         return $next($request);

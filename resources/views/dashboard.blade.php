@@ -2,10 +2,11 @@
     <x-slot name="header">
         <div class="flex items-start justify-between gap-6">
             <div>
-                <div class="text-sm text-brand-900/70">Overview</div>
+                <div class="text-sm text-brand-900/70">Workspace</div>
                 <h2 class="mt-1 font-semibold text-xl tracking-tight text-brand-950 leading-tight">
-                    Dashboard
+                    Welcome, {{ $roleLabel }}
                 </h2>
+                <p class="mt-1 text-sm text-brand-900/80">{{ $roleDescription }}</p>
             </div>
             <div class="text-sm text-brand-900/70">
                 {{ $today->format('D, M j') }}
@@ -13,7 +14,20 @@
         </div>
     </x-slot>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+    <div class="card-surface p-6">
+        <div class="text-sm font-semibold text-brand-950">About HR Desk</div>
+        <div class="mt-2 text-sm text-brand-900/80 leading-relaxed">{{ $dashboardOverview }}</div>
+        <div class="mt-4">
+            <div class="text-xs font-semibold uppercase tracking-wide text-brand-900/70">Primary actions</div>
+            <div class="mt-2 flex flex-wrap gap-2">
+                @foreach ($primaryActions as $action)
+                    <a href="{{ $action['route'] }}" class="btn-primary">{{ $action['label'] }}</a>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
         <div class="card-surface p-5 group transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-center justify-between">
                 <div class="text-sm font-medium text-brand-900/70">Employees</div>
@@ -89,8 +103,11 @@
         <div class="card-surface p-6">
             <div class="text-sm font-semibold text-brand-950">Quick actions</div>
             <div class="mt-3 flex flex-wrap gap-2">
-                @if (in_array(auth()->user()->role, ['admin', 'manager'], true))
+                @if (auth()->user()->role === 'admin')
                     <a href="{{ route('employees.create') }}" class="btn-primary">Add employee</a>
+                @endif
+
+                @if (in_array(auth()->user()->role, ['admin', 'manager'], true))
                     <a href="{{ route('employees.index') }}" class="btn-secondary">Employees</a>
                 @endif
 
@@ -98,19 +115,28 @@
                     <a href="{{ route('departments.index') }}" class="btn-secondary">Departments</a>
                 @endif
 
-                <a href="#" class="btn-secondary">Attendance</a>
-                <a href="#" class="btn-secondary">Leave</a>
+                <a href="{{ route('attendance.index') }}" class="btn-secondary">Mark attendance</a>
+                <a href="{{ route('leaves.create') }}" class="btn-secondary">Request leave</a>
             </div>
-            <div class="mt-3 text-xs text-brand-900/70">
-                These links will be wired as we build each module.
-            </div>
+            <div class="mt-3 text-xs text-brand-900/70">Choose an action to continue your HR tasks.</div>
         </div>
 
         <div class="card-surface p-6">
-            <div class="text-sm font-semibold text-brand-950">What’s new</div>
-            <div class="mt-3 text-sm text-brand-900/80 leading-relaxed">
-                Clean HR workspace, role-based access, and APIs are in progress. This dashboard will turn into the real operations hub once Employees, Attendance, and Leave are connected.
+            <div class="text-sm font-semibold text-brand-950">Recent activity</div>
+            <div class="mt-3 space-y-3">
+                @forelse ($recentActivity as $item)
+                    <a href="{{ $item['route'] }}" class="flex items-center justify-between gap-4 rounded-lg border border-surface-200/70 px-3 py-2 hover:bg-surface-50 transition duration-200">
+                        <div class="text-sm text-brand-950">{{ $item['title'] }}</div>
+                        <div class="text-xs text-brand-900/70">{{ $item['meta'] }}</div>
+                    </a>
+                @empty
+                    <div class="text-sm text-brand-900/70">No recent activity yet.</div>
+                @endforelse
             </div>
         </div>
     </div>
+
+    @if ($totalEmployees === 0 && $departmentsCount === 0)
+        <div class="mt-6 card-surface p-6 text-sm text-brand-900/80">No data available yet. Add departments and employees to get started.</div>
+    @endif
 </x-app-layout>

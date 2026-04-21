@@ -17,6 +17,12 @@
         </div>
     @endif
 
+    <div class="mb-4 card-surface p-5">
+        <div class="text-sm font-semibold text-brand-950">Department Management</div>
+        <div class="mt-1 text-sm text-brand-900/80">Organize the company by creating and maintaining department structures.</div>
+        <div class="mt-3 text-xs text-brand-900/70">Primary actions: create, rename, and remove departments after reassignment checks.</div>
+    </div>
+
     <div class="table-shell">
         <div class="px-5 py-4 border-b border-surface-200/70 flex items-center justify-between gap-4">
             <div class="text-sm font-semibold text-brand-950">All departments</div>

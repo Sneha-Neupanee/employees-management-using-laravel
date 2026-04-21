@@ -9,7 +9,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect('/dashboard');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -29,7 +29,16 @@ Route::middleware('auth')->group(function () {
     Route::post('leaves/{leave}/status', [LeaveController::class, 'updateStatus'])->name('leaves.status');
 
     Route::middleware('role:admin,manager')->group(function () {
-        Route::resource('employees', EmployeeController::class);
+        Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
+        Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
+        Route::get('employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+        Route::put('employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::get('employees/create', [EmployeeController::class, 'create'])->name('employees.create');
+        Route::post('employees', [EmployeeController::class, 'store'])->name('employees.store');
+        Route::delete('employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
     });
 
     Route::middleware('role:admin')->group(function () {

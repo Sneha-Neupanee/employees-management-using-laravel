@@ -30,4 +30,41 @@ class StoreLeaveRequest extends FormRequest
             'reason' => ['nullable', 'string', 'max:2000'],
         ];
     }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $employeeId = \App\Models\Employee::query()->where('user_id', $this->user()->id)->value('id');
+            if (! $employeeId) {
+                return;
+            }
+
+            $from = $this->date('from_date');
+            $to = $this->date('to_date');
+            if (! $from || ! $to) {
+                return;
+            }
+
+            $overlap = \App\Models\Leave::query()
+                ->where('employee_id', $employeeId)
+                ->whereIn('status', ['pending', 'approved'])
+                ->where(function ($q) use ($from, $to) {
+                    $q->whereBetween('from_date', [$from->toDateString(), $to->toDateString()])
+                        ->orWhereBetween('to_date', [$from->toDateString(), $to->toDateString()])
+                        ->orWhere(function ($q2) use ($from, $to) {
+                            $q2->where('from_date', '<=', $from->toDateString())
+                                ->where('to_date', '>=', $to->toDateString());
+                        });
+                })
+                ->exists();
+
+            if ($overlap) {
+                $validator->errors()->add('from_date', 'You already have a leave request for this date range.');
+            }
+        });
+    }
 }

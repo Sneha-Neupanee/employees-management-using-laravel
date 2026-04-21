@@ -7,7 +7,7 @@
                     Requests
                 </h2>
             </div>
-            @if (! $viewerIsAdmin)
+            @if (! $viewerCanReview)
                 <a href="{{ route('leaves.create') }}" class="btn-primary">Request leave</a>
             @endif
         </div>
@@ -19,12 +19,22 @@
         </div>
     @endif
 
+    <div class="mb-4 card-surface p-5">
+        <div class="text-sm font-semibold text-brand-950">Leave Management</div>
+        <div class="mt-1 text-sm text-brand-900/80">
+            {{ $viewerCanReview ? 'Review, approve, or reject team leave requests.' : 'Create and monitor your leave requests.' }}
+        </div>
+        <div class="mt-3 text-xs text-brand-900/70">
+            {{ $viewerCanReview ? 'Primary actions: review requests, open details, and make approval decisions.' : 'Primary actions: request leave and track request status.' }}
+        </div>
+    </div>
+
     <div class="table-shell">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
                 <thead class="bg-surface-50/70 text-brand-900/80">
                     <tr>
-                        @if ($viewerIsAdmin)
+                        @if ($viewerCanReview)
                             <th class="text-left font-semibold px-5 py-3">Employee</th>
                         @endif
                         <th class="text-left font-semibold px-5 py-3">Type</th>
@@ -36,7 +46,7 @@
                 <tbody class="divide-y divide-surface-200/70">
                     @forelse ($leaves as $leave)
                         <tr class="hover:bg-brand-50/40 transition duration-200">
-                            @if ($viewerIsAdmin)
+                            @if ($viewerCanReview)
                                 <td class="px-5 py-3">
                                     <div class="font-semibold text-brand-950">{{ $leave->employee->user->name }}</div>
                                     <div class="text-xs text-brand-900/70 mt-0.5">{{ $leave->employee->department?->name ?? 'Unassigned' }}</div>
@@ -62,7 +72,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td class="px-5 py-10 text-brand-900/70" colspan="{{ $viewerIsAdmin ? 5 : 4 }}">
+                            <td class="px-5 py-10 text-brand-900/70" colspan="{{ $viewerCanReview ? 5 : 4 }}">
                                 No leave requests yet.
                             </td>
                         </tr>

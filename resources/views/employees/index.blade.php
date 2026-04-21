@@ -7,7 +7,9 @@
                     Employees
                 </h2>
             </div>
-            <a href="{{ route('employees.create') }}" class="btn-primary">New employee</a>
+            @if (auth()->user()->role === 'admin')
+                <a href="{{ route('employees.create') }}" class="btn-primary">New employee</a>
+            @endif
         </div>
     </x-slot>
 
@@ -16,6 +18,12 @@
             {{ session('status') }}
         </div>
     @endif
+
+    <div class="mb-4 card-surface p-5">
+        <div class="text-sm font-semibold text-brand-950">Employee Directory</div>
+        <div class="mt-1 text-sm text-brand-900/80">Review employee records, filter by team or status, and open a profile for updates.</div>
+        <div class="mt-3 text-xs text-brand-900/70">Primary actions: search, filter, view profile, and edit employee data.</div>
+    </div>
 
     <div class="card-surface p-4 mb-4">
         <form method="GET" action="{{ route('employees.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
@@ -88,24 +96,26 @@
                                 <div class="flex justify-end gap-2" x-data="{ open() { $dispatch('open-modal', 'delete-employee-{{ $employee->id }}') }, submit() { $refs.form.submit() } }">
                                     <a href="{{ route('employees.show', $employee) }}" class="btn-secondary">View</a>
                                     <a href="{{ route('employees.edit', $employee) }}" class="btn-secondary">Edit</a>
-                                    <form x-ref="form" x-on:submit.prevent="open()" method="POST" action="{{ route('employees.destroy', $employee) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <x-danger-button>Delete</x-danger-button>
-                                    </form>
+                                    @if (auth()->user()->role === 'admin')
+                                        <form x-ref="form" x-on:submit.prevent="open()" method="POST" action="{{ route('employees.destroy', $employee) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-danger-button>Delete</x-danger-button>
+                                        </form>
 
-                                    <x-modal :name="'delete-employee-'.$employee->id" :show="false" maxWidth="md">
-                                        <div class="p-6">
-                                            <div class="text-sm font-semibold text-brand-950">Delete employee</div>
-                                            <div class="mt-2 text-sm text-brand-900/70 leading-relaxed">
-                                                Delete {{ $employee->user->name }} from the directory? This can’t be undone.
+                                        <x-modal :name="'delete-employee-'.$employee->id" :show="false" maxWidth="md">
+                                            <div class="p-6">
+                                                <div class="text-sm font-semibold text-brand-950">Delete employee</div>
+                                                <div class="mt-2 text-sm text-brand-900/70 leading-relaxed">
+                                                    Delete {{ $employee->user->name }} from the directory? This can’t be undone.
+                                                </div>
+                                                <div class="mt-5 flex justify-end gap-2">
+                                                    <button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'delete-employee-{{ $employee->id }}')">Cancel</button>
+                                                    <button type="button" class="btn-primary" x-on:click="$dispatch('close-modal', 'delete-employee-{{ $employee->id }}'); submit();">Delete</button>
+                                                </div>
                                             </div>
-                                            <div class="mt-5 flex justify-end gap-2">
-                                                <button type="button" class="btn-secondary" x-on:click="$dispatch('close-modal', 'delete-employee-{{ $employee->id }}')">Cancel</button>
-                                                <button type="button" class="btn-primary" x-on:click="$dispatch('close-modal', 'delete-employee-{{ $employee->id }}'); submit();">Delete</button>
-                                            </div>
-                                        </div>
-                                    </x-modal>
+                                        </x-modal>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

@@ -20,6 +20,14 @@
         </div>
     @endif
 
+    <div class="mb-4 card-surface p-5">
+        <div class="text-sm font-semibold text-brand-950">Leave Request Details</div>
+        <div class="mt-1 text-sm text-brand-900/80">
+            {{ $viewerCanReview ? 'Review all leave context and complete an approval decision.' : 'Review your submitted leave details and current status.' }}
+        </div>
+        <div class="mt-3 text-xs text-brand-900/70">Primary actions: verify request data and use the action panel for next steps.</div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card-surface p-6 lg:col-span-2">
             <div class="text-sm font-semibold text-brand-950">Details</div>
@@ -33,7 +41,7 @@
                     <div class="mt-1 font-semibold text-brand-950">{{ $leave->created_at->format('M j, Y') }}</div>
                 </div>
 
-                @if ($viewerIsAdmin)
+                @if ($viewerCanReview)
                     <div class="md:col-span-2">
                         <div class="text-xs text-brand-900/70">Employee</div>
                         <div class="mt-1 font-semibold text-brand-950">
@@ -55,7 +63,7 @@
         <div class="card-surface p-6">
             <div class="text-sm font-semibold text-brand-950">Actions</div>
 
-            @if ($viewerIsAdmin)
+            @if ($viewerCanReview)
                 <div class="mt-4 space-y-2">
                     <form method="POST" action="{{ route('leaves.status', $leave) }}">
                         @csrf
